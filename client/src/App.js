@@ -1,6 +1,5 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-
 // Import all our pages
 import LandingPage from './pages/LandingPage';
 import HomePage from './pages/HomePage';
@@ -16,6 +15,7 @@ import TermsPage from './pages/TermsPage';
 import PrivacyPage from './pages/PrivacyPage';
 import KanbanPage from './pages/KanbanPage';
 import DocumentsPage from './pages/DocumentsPage';
+import DocumentEditor from './pages/DocumentEditor';
 import ChatPage from './pages/ChatPage';
 import FilesPage from './pages/FilesPage';
 import NotificationsPage from './pages/NotificationsPage';
@@ -44,13 +44,17 @@ function App() {
           
           {/* Private Routes */}
           <Route path="/dashboard" element={<PrivateRoute><HomePage /></PrivateRoute>} />
-          <Route path="/workspace/:id" element={<PrivateRoute><WorkspacePage /></PrivateRoute>} />
+          <Route path="/workspace/:workspaceId" element={<WorkspacePage />} />
+<Route path="/workspace/:workspaceId/kanban" element={<KanbanPage />} />
+
+
           <Route path="/invitations" element={<PrivateRoute><InvitationsPage /></PrivateRoute>} />
           <Route path="/profile" element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
           <Route path="/settings" element={<PrivateRoute><SettingsPage /></PrivateRoute>} />
           <Route path="/help" element={<PrivateRoute><HelpPage /></PrivateRoute>} />
           <Route path="/boards" element={<PrivateRoute><KanbanPage /></PrivateRoute>} />
           <Route path="/documents" element={<PrivateRoute><DocumentsPage /></PrivateRoute>} />
+          <Route path="/documents/:id" element={<PrivateRoute><DocumentEditor /></PrivateRoute>} />
           <Route path="/chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
           <Route path="/files" element={<PrivateRoute><FilesPage /></PrivateRoute>} />
           <Route path="/notifications" element={<PrivateRoute><NotificationsPage /></PrivateRoute>} />

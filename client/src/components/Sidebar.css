@@ -3,6 +3,9 @@
   flex-direction: column;
   height: 100%;
   padding: 1rem;
+   background-color: #ffffff !important;
+  color: #000000 !important;
+  border-right: 1px solid #ddd;
 }
 
 .sidebar-header {
@@ -44,13 +47,13 @@
   padding: 0.75rem 0.5rem;
   border-radius: 6px;
   text-decoration: none;
-  color: var(--text-secondary);
+  color: #333 !important;
   margin-bottom: 0.25rem;
 }
 
 .sidebar-nav-list a:hover {
-  background-color: var(--background-tertiary);
-  color: var(--text-primary);
+  background-color: #f0f0f0 !important;
+  color: #000 !important;
 }
 
 .sidebar-nav-list a .nav-icon {

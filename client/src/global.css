@@ -1,10 +1,10 @@
 /* global.css */
 :root {
   --background-primary: #1E1F21; /* Main dark background */
-  --background-secondary: #2A2C2E; /* Sidebar and card backgrounds */
-  --background-tertiary: #36383A; /* Column backgrounds */
-  --text-primary: #FFFFFF;
-  --text-secondary: #A0AEC0; /* Lighter gray text */
+  --background-secondary: #ffffff; /* Sidebar and card backgrounds */
+  --background-tertiary: #f5f5f5; /* Column backgrounds */
+  --text-primary: #000000;
+  --text-secondary: #555555; /* Lighter gray text */
   --accent-primary: #7C3AED; /* Purple accent */
   --accent-secondary: #3B82F6; /* Blue accent */
   --border-color: rgba(255, 255, 255, 0.12);

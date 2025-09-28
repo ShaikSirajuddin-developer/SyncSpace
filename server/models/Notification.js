@@ -6,6 +6,11 @@ const notificationSchema = new mongoose.Schema({
     ref: 'User',
     required: true,
   },
+   type: {
+      type: String,
+      required: true,
+      enum: ['mention', 'comment', 'document_update', 'system_alert', 'invitation'], // <-- TYPE ADDED
+    },
   message: {
     type: String,
     required: true,
@@ -14,10 +19,16 @@ const notificationSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  read: {
-    type: Boolean,
-    default: false,
-  },
-}, { timestamps: true });
+   isRead: {
+      type: Boolean,
+      required: true,
+      default: false,
+    },
+    sender: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+    }
+  },{ timestamps: true });
+const Notification = mongoose.models.Notification || mongoose.model('Notification', notificationSchema);
 
-module.exports = mongoose.model('Notification', notificationSchema);
+module.exports = Notification;

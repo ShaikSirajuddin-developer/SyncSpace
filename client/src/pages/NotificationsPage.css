@@ -1,0 +1,29 @@
+.notification-item {
+  border-left: 4px solid transparent;
+  transition: background-color 0.2s;
+}
+
+.notification-item.unread {
+  background-color: #f7f9fc;
+  border-left-color: #1976d2; /* Blue indicator for unread */
+}
+
+.notification-item:hover {
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+
+.notification-avatar {
+  margin-right: 16px;
+}
+
+.notification-message {
+  flex-grow: 1;
+}
+
+.notification-time {
+  font-size: 0.8rem;
+  color: #666;
+  margin-left: auto;
+  white-space: nowrap;
+}

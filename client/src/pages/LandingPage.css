@@ -27,10 +27,10 @@
   font-size: 1.2rem;
   margin-right: 0.75rem;
 }
-
 .logo-text {
   font-weight: bold !important;
   font-size: 1.5rem !important;
+  color: #1a1a2e !important; /* make sure text is dark */
 }
 
 

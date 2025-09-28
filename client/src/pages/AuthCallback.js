@@ -6,28 +6,31 @@ const AuthCallback = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // This component handles the redirect from Google/GitHub OAuth
     const params = new URLSearchParams(window.location.search);
     const userParam = params.get('user');
+    const tokenParam = params.get('token'); // Also get the token
 
-    if (userParam) {
+    if (userParam && tokenParam) {
       try {
-        // The user data is already a complete JSON string with the token
-        const decodedUser = decodeURIComponent(userParam);
-        localStorage.setItem('userInfo', decodedUser);
+        // The user data from the URL needs to be combined with the token
+        const userObject = JSON.parse(decodeURIComponent(userParam));
+        const userInfo = {
+            ...userObject,
+            token: tokenParam
+        };
+
+        localStorage.setItem('userInfo', JSON.stringify(userInfo));
         
-        // Redirect to the dashboard now that login is saved
+        // THE FIX: Force a hard reload to the dashboard
         window.location.href = '/dashboard';
       } catch (error) {
         console.error("Failed to parse user data from URL", error);
         navigate('/login');
       }
     } else {
-      // No user data found, something went wrong
-      console.error("Auth callback called without user data.");
+      console.error("Auth callback called without user data or token.");
       navigate('/login');
     }
-    // The navigate function is stable, but it's good practice to include it
   }, [navigate]);
 
   return (

@@ -48,12 +48,12 @@ const LoginPage = () => {
       
       {/* Form Panel */}
       <Grid item xs={12} sm={6} md={6} className="form-panel">
-        <Container component="div" maxWidth="xs" className="form-container">
+        <Box component="div" className="form-container">
           <Typography component="h1" variant="h4" gutterBottom>
             Login
           </Typography>
           
-          <Grid container spacing={1} sx={{ mb: 2 }}>
+          <Grid container spacing={1} sx={{ mb: 2, justifyContent: 'center' }}>
             <Grid item xs={12}>
               <Button fullWidth variant="outlined" startIcon={<GoogleIcon />} onClick={handleGoogleLogin}>
                 Login with Google
@@ -102,7 +102,7 @@ const LoginPage = () => {
             >
               Sign In
             </Button>
-            <Grid container justifyContent="flex-end" sx={{ mt: 2 }}>
+            <Grid container justifyContent="center" sx={{ mt: 2 }}>
               <Grid item>
                 <RouterLink to="/register" style={{ textDecoration: 'none' }}>
                   <Typography variant="body2">
@@ -112,7 +112,7 @@ const LoginPage = () => {
               </Grid>
             </Grid>
           </Box>
-        </Container>
+        </Box>
       </Grid>
     </Grid>
   );

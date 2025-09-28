@@ -1,0 +1,42 @@
+.register-container {
+  height: 100vh;
+}
+
+/* Left side image panel */
+.image-panel {
+  background-image: url('https://images.unsplash.com/photo-1543269865-cbf427effbad?q=80&w=2070'); /* put your image inside public/ */
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  width:600px;
+}
+
+.image-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+}
+
+.image-panel-content {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  text-align: center;
+  top: 40%;
+}
+
+/* Right side form panel */
+.form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form-container {
+  width: 100%;
+  max-width: 600px;
+  padding: 20px;
+}

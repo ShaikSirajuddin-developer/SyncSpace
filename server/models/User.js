@@ -8,7 +8,8 @@ const userSchema = mongoose.Schema(
     password: { type: String },
     googleId: { type: String },
     githubId: { type: String },
-    bio: { type: String, maxLength: 250, default: '' },
+    avatar: { type: String, default: '' },
+    bio: { type: String, maxLength: 1000, default: '' },
     role: {
       type: String,
       enum: ['Developer', 'Designer', 'Project Manager', 'Client', 'Not Specified'],
@@ -38,6 +39,5 @@ userSchema.pre('save', async function (next) {
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-const User = mongoose.model('User', userSchema);
-
+const User = mongoose.models.User || mongoose.model('User', userSchema);
 module.exports = User;

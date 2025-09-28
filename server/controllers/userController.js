@@ -11,6 +11,7 @@ const updateUserProfile = async (req, res) => {
     user.name = req.body.name || user.name;
     user.bio = req.body.bio || user.bio;
     user.role = req.body.role || user.role;
+    user.avatar = req.body.avatar || user.avatar;
     if (req.body.notificationSettings) {
         user.notificationSettings = { ...user.notificationSettings, ...req.body.notificationSettings };
     }
@@ -21,6 +22,7 @@ const updateUserProfile = async (req, res) => {
       _id: updatedUser._id,
       name: updatedUser.name,
       email: updatedUser.email,
+      avatar: updatedUser.avatar,
       bio: updatedUser.bio,
       role: updatedUser.role,
       notificationSettings: updatedUser.notificationSettings,

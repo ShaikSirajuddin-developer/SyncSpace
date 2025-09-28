@@ -26,3 +26,13 @@
     align-items: flex-start;
     gap: 1rem;
 }
+.avatar-badge .MuiIconButton-root {
+    width: 28px;
+    height: 28px;
+    border: 2px solid white;
+    background-color: #e0e0e0;
+}
+
+.avatar-badge .MuiIconButton-root:hover {
+    background-color: #d0d0d0;
+}

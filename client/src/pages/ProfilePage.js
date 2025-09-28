@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Box, Button, Container, Typography, Avatar, TextField, Grid, Tabs, Tab, Paper, Select, MenuItem, FormControl, InputLabel, Snackbar, Alert, FormGroup, FormControlLabel, Switch, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import React, { useState, useEffect, useRef } from 'react';
+import { Box, Button, Container, Typography, Avatar, TextField, Grid, Tabs, Tab, Paper, Select, MenuItem, FormControl, InputLabel, Snackbar, Alert, FormGroup, FormControlLabel, Switch, Dialog, DialogTitle, DialogContent, DialogActions, Badge, IconButton } from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
 import axios from 'axios';
 import './ProfilePage.css';
 
@@ -14,13 +15,11 @@ const TabPanel = (props) => {
 
 const ProfilePage = () => {
   const [userInfo, setUserInfo] = useState(JSON.parse(localStorage.getItem('userInfo')) || {});
-  // Profile Tab State
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [role, setRole] = useState('');
-  const [isEditMode, setIsEditMode] = useState(false); // New state for edit mode
-
-  // ... (other state variables are the same)
+  const [avatar, setAvatar] = useState('');
+  const [isEditMode, setIsEditMode] = useState(false);
   const [notificationSettings, setNotificationSettings] = useState({ onMention: true, onNewTask: true, weeklySummary: false });
   const [isPasswordModalOpen, setPasswordModalOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -28,6 +27,7 @@ const ProfilePage = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [toast, setToast] = useState({ open: false, message: '', severity: 'success' });
   const [tabValue, setTabValue] = useState(0);
+  const fileInputRef = useRef();
 
   const populateForm = () => {
     const latestUserInfo = JSON.parse(localStorage.getItem('userInfo')) || {};
@@ -35,16 +35,52 @@ const ProfilePage = () => {
     setName(latestUserInfo.name || '');
     setBio(latestUserInfo.bio || '');
     setRole(latestUserInfo.role || 'Not Specified');
+    setAvatar(latestUserInfo.avatar || '');
     setNotificationSettings(latestUserInfo.notificationSettings || { onMention: true, onNewTask: true, weeklySummary: false });
   };
 
   useEffect(() => {
     populateForm();
-  }, [tabValue]);
+  }, []);
+
+  const handleTabChange = (event, newValue) => {
+    setTabValue(newValue);
+    populateForm();
+    setIsEditMode(false);
+  };
   
   const handleCancelEdit = () => {
-    populateForm(); // Reset form to original data
+    populateForm();
     setIsEditMode(false);
+  };
+  
+  const handleToastClose = () => setToast({ ...toast, open: false });
+    const handleNotificationChange = (event) => {
+    setNotificationSettings({
+      ...notificationSettings,
+      [event.target.name]: event.target.checked,
+    });
+  };
+
+  const uploadFileHandler = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('image', file);
+    try {
+      const config = { headers: { 'Content-Type': 'multipart/form-data', Authorization: `Bearer ${userInfo.token}` } };
+      const { data: uploadData } = await axios.post('/api/uploads', formData, config);
+      const newAvatarUrl = uploadData.image;
+      
+      const { data: updatedUser } = await axios.put('/api/users/profile', { avatar: newAvatarUrl }, { headers: { Authorization: `Bearer ${userInfo.token}` } });
+      
+      localStorage.setItem('userInfo', JSON.stringify(updatedUser));
+      setUserInfo(updatedUser);
+      setAvatar(updatedUser.avatar);
+      setToast({ open: true, message: 'Profile picture updated!', severity: 'success' });
+    } catch (error) {
+      setToast({ open: true, message: 'Image upload failed.', severity: 'error' });
+    }
   };
 
   const handleProfileSubmit = async (e) => {
@@ -55,17 +91,12 @@ const ProfilePage = () => {
       localStorage.setItem('userInfo', JSON.stringify(data));
       setUserInfo(data);
       setToast({ open: true, message: 'Profile updated successfully!', severity: 'success' });
-      setIsEditMode(false); // Exit edit mode on success
+      setIsEditMode(false);
     } catch (err) {
       setToast({ open: true, message: err.response?.data?.message || 'Update failed', severity: 'error' });
     }
   };
 
-  const handleTabChange = (event, newValue) => setTabValue(newValue);
-  const handleToastClose = () => setToast({ ...toast, open: false });
-  const handleNotificationChange = (e) => {
-    setNotificationSettings({ ...notificationSettings, [e.target.name]: e.target.checked });
-  };
   const handleNotificationSubmit = async () => {
     try {
         const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
@@ -77,6 +108,7 @@ const ProfilePage = () => {
         setToast({ open: true, message: err.response?.data?.message || 'Update failed', severity: 'error' });
     }
   };
+
   const handleChangePassword = async () => {
     if (newPassword !== confirmPassword) {
         setToast({ open: true, message: 'New passwords do not match!', severity: 'error' });
@@ -96,22 +128,19 @@ const ProfilePage = () => {
   const roleOptions = ['Developer', 'Designer', 'Project Manager', 'Client', 'Not Specified'];
 
   return (
-    <Container maxWidth="md">
+    <Container maxWidth="xl">
       <Paper sx={{ p: 4, mt: 4 }}>
         <Box className="profile-header">
-          <Avatar className="profile-avatar" src={`https://i.pravatar.cc/150?u=${userInfo.email}`} />
-          <Box>
-            <Typography variant="h4">{userInfo.name}</Typography>
+          <Badge overlap="circular" anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} badgeContent={<IconButton onClick={() => fileInputRef.current.click()} sx={{ width: 32, height: 32, backgroundColor: 'rgba(0,0,0,0.1)' }}><EditIcon fontSize="small" /></IconButton>}>
+            <Avatar className="profile-avatar" src={avatar || `https://i.pravatar.cc/150?u=${userInfo.email}`} />
+          </Badge>
+          <input type='file' ref={fileInputRef} onChange={uploadFileHandler} style={{ display: 'none' }} accept="image/*" />
+          <Box sx={{ml: 2}}>
+            <Typography variant="h4">{name}</Typography>
             <Typography variant="body1" color="textSecondary">{userInfo.email}</Typography>
           </Box>
         </Box>
-
-        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}><Tabs value={tabValue} onChange={handleTabChange}>
-            <Tab label="Profile" />
-            <Tab label="Account" />
-            <Tab label="Notifications" />
-        </Tabs></Box>
-
+        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}><Tabs value={tabValue} onChange={handleTabChange}><Tab label="Profile" /><Tab label="Account" /><Tab label="Notifications" /></Tabs></Box>
         <TabPanel value={tabValue} index={0}>
           <Box component="form" onSubmit={handleProfileSubmit} className="profile-form-container">
             <Grid container spacing={3}>
@@ -120,19 +149,11 @@ const ProfilePage = () => {
               <Grid item xs={12}><TextField fullWidth label="Short Bio" multiline rows={4} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Tell us a little about yourself" disabled={!isEditMode} /></Grid>
               <Grid item xs={12} sm={6}><FormControl fullWidth disabled={!isEditMode}><InputLabel>Role</InputLabel><Select value={role} label="Role" onChange={(e) => setRole(e.target.value)}>{roleOptions.map(o => <MenuItem key={o} value={o}>{o}</MenuItem>)}</Select></FormControl></Grid>
               <Grid item xs={12} sx={{ textAlign: 'right' }}>
-                {isEditMode ? (
-                  <Box>
-                    <Button onClick={handleCancelEdit} sx={{ mr: 2 }}>Cancel</Button>
-                    <Button type="submit" variant="contained">Save Changes</Button>
-                  </Box>
-                ) : (
-                  <Button variant="outlined" onClick={() => setIsEditMode(true)}>Edit Profile</Button>
-                )}
+                {isEditMode ? (<Box><Button onClick={handleCancelEdit} sx={{ mr: 2 }}>Cancel</Button><Button type="submit" variant="contained">Save Changes</Button></Box>) : (<Button variant="outlined" onClick={() => setIsEditMode(true)}>Edit Profile</Button>)}
               </Grid>
             </Grid>
           </Box>
         </TabPanel>
-        
         <TabPanel value={tabValue} index={1}>
             <Typography variant="h6" gutterBottom>Account Settings</Typography>
             <Box className="account-actions">
@@ -151,7 +172,6 @@ const ProfilePage = () => {
             <Button variant="contained" sx={{mt: 2}} onClick={handleNotificationSubmit}>Save Notification Settings</Button>
         </TabPanel>
       </Paper>
-
       <Dialog open={isPasswordModalOpen} onClose={() => setPasswordModalOpen(false)}>
         <DialogTitle>Change Password</DialogTitle>
         <DialogContent><Grid container spacing={2} sx={{pt: 1}}>
@@ -161,7 +181,6 @@ const ProfilePage = () => {
         </Grid></DialogContent>
         <DialogActions><Button onClick={() => setPasswordModalOpen(false)}>Cancel</Button><Button onClick={handleChangePassword} variant="contained">Update Password</Button></DialogActions>
       </Dialog>
-      
       <Snackbar open={toast.open} autoHideDuration={6000} onClose={handleToastClose}><Alert onClose={handleToastClose} severity={toast.severity} sx={{ width: '100%' }}>{toast.message}</Alert></Snackbar>
     </Container>
   );

@@ -5,13 +5,12 @@ import Navbar from '../components/Navbar';
 import './WorkspacePage.css';
 
 const WorkspacePage = () => {
-  const { id: workspaceId } = useParams();
+  const { workspaceId } = useParams();
   const navigate = useNavigate();
-  const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [workspaceName, setWorkspaceName] = useState('Workspace');
-  const [inviteEmail, setInviteEmail] = useState(''); // State for invite form
+  const [inviteEmail, setInviteEmail] = useState('');
 
   useEffect(() => {
     const userInfo = JSON.parse(localStorage.getItem('userInfo'));
@@ -20,32 +19,21 @@ const WorkspacePage = () => {
       return;
     }
 
-    const fetchDocuments = async () => {
+    const fetchWorkspace = async () => {
       try {
         const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
         setLoading(true);
-        const { data } = await axios.get(`/api/workspaces/${workspaceId}/documents`, config);
-        setDocuments(data);
+        const { data } = await axios.get(`/api/workspaces/${workspaceId}`, config);
+        setWorkspaceName(data.name || 'Workspace');
       } catch (err) {
-        setError('Could not fetch documents.');
+        setError('Could not fetch workspace.');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchDocuments();
+    fetchWorkspace();
   }, [workspaceId, navigate]);
-
-  const handleCreateDocument = async () => {
-    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-    try {
-      const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
-      const { data } = await axios.post('/api/documents', { workspaceId }, config);
-      navigate(`/document/${data._id}`);
-    } catch (err) {
-      setError('Could not create new document.');
-    }
-  };
 
   const handleInviteUser = async (e) => {
     e.preventDefault();
@@ -61,7 +49,7 @@ const WorkspacePage = () => {
       };
       const body = { email: inviteEmail, workspaceId };
       await axios.post('/api/invitations', body, config);
-      alert('Invitation sent successfully!'); // Simple feedback for now
+      alert('Invitation sent successfully!');
       setInviteEmail('');
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to send invitation.');
@@ -78,25 +66,10 @@ const WorkspacePage = () => {
         </header>
 
         <section className="workspace-section">
-          <h2><Link to={`/workspace/${workspaceId}/board`}>Kanban Board</Link></h2>
+          <h2>
+            <Link to={`/workspace/${workspaceId}/kanban`}>Kanban Board</Link>
+          </h2>
           <p>Organize your tasks with a drag-and-drop board.</p>
-        </section>
-
-        <section className="workspace-section">
-          <h2>Documents</h2>
-          <button onClick={handleCreateDocument} className="create-doc-button">+ Create New Document</button>
-          <ul className="document-list">
-            {documents.length > 0 ? (
-              documents.map(doc => (
-                <li key={doc._id} className="document-list-item">
-                  <Link to={`/document/${doc._id}`}>{doc.title || 'Untitled Document'}</Link>
-                  <span>Created: {new Date(doc.createdAt).toLocaleDateString()}</span>
-                </li>
-              ))
-            ) : (
-              !loading && <p>No documents found. Create one to get started!</p>
-            )}
-          </ul>
         </section>
 
         <section className="workspace-section">
@@ -111,7 +84,6 @@ const WorkspacePage = () => {
             />
             <button type="submit">Send Invite</button>
           </form>
-          {/* We will list members here in a future step */}
         </section>
       </main>
     </div>
